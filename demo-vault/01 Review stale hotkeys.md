@@ -1,6 +1,6 @@
 # Review stale hotkeys
 
-The **`Hotkey Cleaner`: Review stale hotkeys** command lists every binding in `hotkeys.json` whose command cannot run, and lets you decide what happens to each one. Nothing is written until you press **Apply**.
+The `Hotkey Cleaner: Review stale hotkeys` command lists every binding in `hotkeys.json` whose command cannot run, and lets you decide what happens to each one. Nothing is written until you press **Apply**.
 
 ```code-button
 ---
@@ -9,7 +9,7 @@ caption: Plant two stale hotkeys and open the review
 await require('/demoSetup.ts').plantStaleHotkeysAndReview(app);
 ```
 
-Manual equivalent: run **`Hotkey Cleaner`: Review stale hotkeys** in the Command Palette (`Ctrl+P` / `Cmd+P`). In your own vault there is nothing to plant: removing a plugin, or updating one that renamed a command, leaves its bindings behind by itself.
+Manual equivalent: run `Hotkey Cleaner: Review stale hotkeys` in the Command Palette (`Ctrl+P` / `Cmd+P`). In your own vault there is nothing to plant: removing a plugin, or updating one that renamed a command, leaves its bindings behind by itself.
 
 ## What counts as stale
 
