@@ -15,7 +15,7 @@ caption: Plant two stale hotkeys and open the review
 await require('/demoSetup.ts').plantStaleHotkeysAndReview(app);
 ```
 
-A window titled **Stale hotkeys** should have opened, listing one binding of a plugin that is not installed and one binding of a command this plugin no longer has. That is the **`Hotkey Cleaner`: Review stale hotkeys** command, the same one you can run from the Command Palette (`Ctrl+P` / `Cmd+P`).
+A window titled **Stale hotkeys** should have opened, listing one binding of a plugin that is not installed and one binding of a command this plugin no longer has. That is the `Hotkey Cleaner: Review stale hotkeys` command, the same one you can run from the Command Palette (`Ctrl+P` / `Cmd+P`).
 
 Every button in this vault also states its **manual equivalent**, so you learn the real steps rather than depending on the buttons.
 
