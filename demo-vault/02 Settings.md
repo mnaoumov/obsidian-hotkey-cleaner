@@ -7,7 +7,7 @@ Find them in Obsidian under **Settings → Community plugins → `Hotkey Cleaner
 ## General
 
 - `shouldCheckOnStartup`
-  - on or off, shown in the settings tab as **Check on startup**. On by default. When Obsidian starts and its layout is ready, the plugin looks for stale bindings and shows a notice when it finds any. It never changes anything by itself: the review is always opened by the **Review stale hotkeys** command.
+  - on or off, shown in the settings tab as **Check on startup**. On by default. When Obsidian starts and its layout is ready, the plugin looks for stale bindings and shows a notice when it finds any. It never changes anything by itself: the review is always opened by the `Review stale hotkeys` command.
 
 ## Try it
 
