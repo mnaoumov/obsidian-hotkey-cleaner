@@ -13,6 +13,7 @@
     "build:compile": "jiti scripts/build-compile.ts",
     "capture:screenshots": "jiti scripts/capture-screenshots.ts",
     "check": "jiti scripts/check.ts",
+    "check:dependencies": "jiti scripts/check-dependencies.ts",
     "commit": "jiti scripts/commit.ts",
     "dev": "jiti scripts/dev.ts",
     "find-overexposed": "jiti scripts/find-overexposed.ts",
@@ -38,14 +39,15 @@
     "version": "jiti scripts/version.ts"
   },
   "overrides": {
-    "typescript": "$typescript",
-    "@puppeteer/browsers": "^3.2.7",
-    "deepmerge-ts": "^8.0.2",
-    "katex": "^0.19.1",
     "@microsoft/eslint-plugin-sdl": {
       "eslint-plugin-n": "^17.24.0"
     },
-    "glob": "^14.0.6"
+    "@puppeteer/browsers": "^3.2.7",
+    "deepmerge-ts": "^8.0.2",
+    "eslint": "$eslint",
+    "glob": "^14.0.6",
+    "katex": "^0.19.1",
+    "typescript": "$typescript"
   },
   "resolutions": {
     "typescript": "6.0.3",
@@ -84,5 +86,12 @@
     "typescript": "6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "dprint": false,
+    "edgedriver": false,
+    "esbuild": false,
+    "geckodriver": false
   }
 }
