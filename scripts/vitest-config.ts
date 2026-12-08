@@ -24,9 +24,19 @@ const DEMO_VAULT_TIMEOUT_IN_MILLISECONDS = 600_000;
  * The listing frames. Named `*.desktop-capture.` so no standard project collects them: capturing is an
  * explicit operation (`npm run capture:screenshots`).
  */
-const DESKTOP_CAPTURE_TEST_FILES = 'src/**/*.desktop-capture.integration.test.ts';
+const DESKTOP_CAPTURE_TEST_FILES = 'src/screenshots/*.desktop-capture.integration.test.ts';
 
 const CAPTURE_TIMEOUT_IN_MILLISECONDS = 300_000;
+
+/**
+ * The README's demo films, which write PNG frames into `demo-films/` for `encode-demo-films`
+ * (`npm run capture:films`).
+ *
+ * They share the `*.desktop-capture.` suffix with the desktop store shots, so each of the two desktop
+ * capture projects names its files: refreshing the screenshots must not re-record the film, and the other
+ * way round.
+ */
+const FILMS_CAPTURE_DESKTOP_TEST_FILES = 'src/captures/*.desktop-capture.integration.test.ts';
 
 /**
  * Where every `.svelte` / `.vue` import in a unit test's module graph is sent. Compiling a single-file
@@ -60,6 +70,14 @@ export const config = defineObsidianPluginVitestConfig({
           ...context.desktop,
           include: [DESKTOP_CAPTURE_TEST_FILES],
           name: 'capture-screenshots:desktop',
+          testTimeout: CAPTURE_TIMEOUT_IN_MILLISECONDS
+        }
+      },
+      {
+        test: {
+          ...context.desktop,
+          include: [FILMS_CAPTURE_DESKTOP_TEST_FILES],
+          name: 'capture-films:desktop',
           testTimeout: CAPTURE_TIMEOUT_IN_MILLISECONDS
         }
       },
