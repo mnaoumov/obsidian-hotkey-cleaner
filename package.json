@@ -41,7 +41,7 @@
     "test:integration:desktop:performance": "jiti scripts/test-integration-desktop-performance.ts",
     "test:integration:no-app": "jiti scripts/test-integration-no-app.ts",
     "test:watch": "jiti scripts/test-watch.ts",
-    "version": "jiti scripts/version.ts"
+    "release": "jiti scripts/version.ts"
   },
   "overrides": {
     "@microsoft/eslint-plugin-sdl": {
@@ -66,9 +66,9 @@
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/starlight": "^0.43.2",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^14.2.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^15.4.0",
     "@mnaoumov/obsidian-lib": "^13.1.0",
-    "@mnaoumov/typescript-dev-toolkit": "^13.1.0",
+    "@mnaoumov/typescript-dev-toolkit": "^14.1.2",
     "@mnaoumov/typescript-lib": "^4.1.0",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
     "@obsidian-typings/obsidian-public-latest": "^6.65.0",
@@ -76,7 +76,7 @@
     "@tsconfig/strictest": "^2.0.9",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
-    "astro": "^7.4.14",
+    "astro": "^7.5.0",
     "cspell": "^10.7.0",
     "czg": "^1.14.1",
     "dedent": "^1.7.2",
@@ -89,7 +89,7 @@
     "markdownlint-cli2": "^0.24.2",
     "nano-staged": "^1.0.2",
     "obsidian": "^1.16.0",
-    "obsidian-integration-testing": "^18.3.0",
+    "obsidian-integration-testing": "^18.4.0",
     "obsidian-test-mocks": "^8.2.0",
     "sass-embedded": "^1.108.2",
     "satori": "^0.64.3",
