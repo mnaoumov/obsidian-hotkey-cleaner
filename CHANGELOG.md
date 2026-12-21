@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## 1.1.0
+
+This release has 1 new feature and 11 documentation changes. 10 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** link the update notice straight to the repository changelog
+
+### Documentation
+
+- move the README to the four-audience skeleton with the hero film
+- record the review-stale-hotkeys demo film
+- build the documentation site from the demo vault
+- show the Obsidian downloads badge in the README
+- sign the license as Michael Naumov
+- **readme:** add the missing comma to the Debugging section
+- write bare command names as code
+- write command names as one code span
+- say the Open demo vault command is desktop-only
+- refresh the See also section with a new search
+- complete the README badge line
+
 ## 1.0.0
 
 This release has 2 fixes and 5 documentation changes. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.

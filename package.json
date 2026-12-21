@@ -1,6 +1,6 @@
 {
   "name": "hotkey-cleaner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Finds hotkeys whose command no longer exists, and lets you remove, remap or keep each one.",
   "homepage": "https://mnaoumov.dev/obsidian-hotkey-cleaner/",
   "type": "module",
