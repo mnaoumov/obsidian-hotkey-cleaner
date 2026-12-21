@@ -19,3 +19,7 @@ Built-in prefixes (`app`, `editor`, `markdown`, `theme`, `window`, `workspace`),
 The standard gate, the desktop integration suite (`review-stale-hotkeys.desktop.integration.test.ts` drives the real modal) and the demo-vault button suite. The demo-vault suite needs `fix-require-modules` in `demo-vault/.obsidian/plugins/`; its setup error prints the `bootstrap-demo-vault` command that installs it. The plugin has no Android suite, so `test:integration:android` finds no test files.
 
 `npm run capture:screenshots` re-takes the desktop frames in `images/screenshots/`; run `npm run build` first. `npm run capture:films` records the README hero film (`src/captures/review-stale-hotkeys.desktop-capture.integration.test.ts`) and encodes it into `images/films/`; the film must end on the frame it began with, or `encode-demo-films --loop=fail` refuses it. The generated `test:integration` aggregate leaves out the desktop suite, so `npm run release` does not run it: run `test:integration:desktop` by hand before a release.
+
+## Cutting a release
+
+`npm run release -- <bump> --no-changelog-editing` publishes from this machine, and `.github/workflows/attest-release-assets.yml` attests the published assets (the community directory checks those attestations). `release.yml` runs on a dispatch only (`gh workflow run release.yml -f bump=<bump>`), because a tag-push trigger leaves its boolean `dry-run` input empty and fails at startup. A release whose attest run never happened is attested with `gh workflow run attest-release-assets.yml -f tag=<version>`.
