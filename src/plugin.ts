@@ -1,4 +1,3 @@
-import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { CallbackLayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
@@ -12,6 +11,10 @@ import { ReviewStaleHotkeysCommandHandler } from './review-stale-hotkeys-command
 import { StaleHotkeysReviewer } from './stale-hotkeys-reviewer.ts';
 
 export class Plugin extends PluginBase {
+  protected override getGitHubRepo(): string {
+    return 'mnaoumov/obsidian-hotkey-cleaner';
+  }
+
   protected override async onloadImpl(): Promise<void> {
     const pluginSettingsComponent = this.addChild(
       new PluginSettingsComponent({
@@ -23,6 +26,7 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new PluginSettingsTabComponent({
+        commandHandlerComponent: this.commandHandlerComponent,
         gitHubRepo: 'mnaoumov/obsidian-hotkey-cleaner',
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
@@ -49,13 +53,6 @@ export class Plugin extends PluginBase {
 
     await this.commandHandlerComponent.registerCommandHandlers(() => [
       new ReviewStaleHotkeysCommandHandler(reviewer),
-      // `OpenBugReportCommandHandler` opens the bug form in `.github/ISSUE_TEMPLATE/` with the plugin version, the
-      // Obsidian version and the operating system already filled in, which is why it is registered only with the forms.
-      new OpenBugReportCommandHandler({
-        app: this.app,
-        gitHubRepo: 'mnaoumov/obsidian-hotkey-cleaner',
-        pluginId: this.manifest.id
-      }),
       new OpenDemoVaultCommandHandler({
         app: this.app,
         pluginId: this.manifest.id,

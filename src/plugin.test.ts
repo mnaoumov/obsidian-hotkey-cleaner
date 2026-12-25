@@ -62,6 +62,8 @@ describe('HotkeyCleaner', { timeout: 30_000 }, () => {
     const plugin = await loadPlugin(undefined);
     const commands = PluginHost.fromOriginalType2__(plugin).commands__;
     expect(commands.has('report-bug')).toBe(true);
+    expect(commands.has('request-feature')).toBe(true);
+    expect(commands.has('start-discussion')).toBe(true);
     commands.get('review-stale-hotkeys')?.checkCallback?.(false);
     expect(reviewSpy).toHaveBeenCalledOnce();
     plugin.unload();
