@@ -2,7 +2,7 @@ import type { Hotkey } from 'obsidian';
 
 /**
  * Prefixes of commands Obsidian registers itself, outside any plugin. A binding under one of them is never
- * reported, even when its command is not registered right now, because the app can register those lazily.
+ * reported, even when its command is not registered right now, because the app can register those later.
  */
 const BUILT_IN_COMMAND_PREFIXES: ReadonlySet<string> = new Set(['app', 'editor', 'markdown', 'theme', 'window', 'workspace']);
 
