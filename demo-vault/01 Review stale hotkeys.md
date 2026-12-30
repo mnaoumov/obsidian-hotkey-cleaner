@@ -18,7 +18,7 @@ The check runs inside Obsidian, against the commands that are registered once ev
 | Label in the review | Meaning | Starts as |
 | --- | --- | --- |
 | No installed plugin has this id. | The plugin was uninstalled. | Remove |
-| The plugin is enabled, but has no command with this id any more. | The plugin renamed or dropped the command. | Remove |
+| The plugin is enabled, but has no command with this id any more. | The plugin renamed or dropped the command. | Move, when exactly one command has the same id in a different case or separator; otherwise Remove |
 | The plugin that owns this command is installed but disabled. | A disabled plugin registers no commands, so the binding is parked rather than broken. | Keep |
 | The core plugin that owns this command is turned off. | The same, for a core plugin such as Workspaces. | Keep |
 

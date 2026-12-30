@@ -128,8 +128,7 @@ export class StaleHotkeysModal extends Modal {
         for (const successorCommandId of staleHotkey.successorCommandIds) {
           dropdown.addOption(`${REMAP_VALUE_PREFIX}${successorCommandId}`, `Move to ${this.getCommandLabel(successorCommandId)}`);
         }
-        // The starting decision is always Keep or Remove, whose dropdown values are the action names.
-        dropdown.setValue(row.decision.action);
+        dropdown.setValue(toDropdownValue(row.decision));
         dropdown.onChange((value) => {
           row.decision = toDecision(staleHotkey.commandId, value);
         });
@@ -138,7 +137,10 @@ export class StaleHotkeysModal extends Modal {
 }
 
 function getDefaultDecision(staleHotkey: StaleHotkey): HotkeyDecision {
-  const { commandId, reason } = staleHotkey;
+  const { commandId, exactSuccessorCommandId, hotkeys, reason } = staleHotkey;
+  if (exactSuccessorCommandId !== null && hotkeys.length > 0) {
+    return { action: 'remap', commandId, targetCommandId: exactSuccessorCommandId };
+  }
   return reason === 'missingCommand' || reason === 'missingPlugin' ? { action: 'remove', commandId } : { action: 'keep', commandId };
 }
 
@@ -147,4 +149,8 @@ function toDecision(commandId: string, value: string): HotkeyDecision {
     return { action: 'remap', commandId, targetCommandId: value.slice(REMAP_VALUE_PREFIX.length) };
   }
   return value === REMOVE_VALUE ? { action: 'remove', commandId } : { action: 'keep', commandId };
+}
+
+function toDropdownValue(decision: HotkeyDecision): string {
+  return decision.action === 'remap' ? `${REMAP_VALUE_PREFIX}${decision.targetCommandId}` : decision.action;
 }

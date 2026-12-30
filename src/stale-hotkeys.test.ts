@@ -16,6 +16,9 @@ import {
   planHotkeyChanges
 } from './stale-hotkeys.ts';
 
+// The non-Latin command ids below are Ukrainian words.
+// cspell:ignoreRegExp [а-яіїєґА-ЯІЇЄҐ]+
+
 const ALT_C: Hotkey = { key: 'c', modifiers: ['Alt'] };
 const ALT_V: Hotkey = { key: 'V', modifiers: ['Alt'] };
 const MOD_SHIFT_K: Hotkey = { key: 'k', modifiers: ['Mod', 'Shift'] };
@@ -37,6 +40,7 @@ describe('analyzeHotkeys', () => {
     expect(result).toEqual([{
       commandId: 'quickadd:run',
       conflicts: [],
+      exactSuccessorCommandId: null,
       hotkeys: [ALT_C],
       pluginId: 'quickadd',
       pluginName: undefined,
@@ -56,10 +60,43 @@ describe('analyzeHotkeys', () => {
     }));
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
+      exactSuccessorCommandId: 'ocst:invoke-script-file-Scripts/foo.ts',
       pluginName: 'CodeScript Toolkit',
       reason: 'missingCommand',
       successorCommandIds: ['ocst:invoke-script-file-Scripts/foo.ts']
     });
+  });
+
+  it('names no exact successor when the ids share only some words, or when two commands match equally', () => {
+    const result = analyzeHotkeys(createInput({
+      communityPlugins: [{ id: 'p', isEnabled: true, name: 'P' }],
+      customKeys: { 'p:openNote': [ALT_C], 'p:split-file': [ALT_V] },
+      registeredCommands: [
+        { id: 'p:open-note', name: 'Open note' },
+        { id: 'p:open/note', name: 'Open note again' },
+        { id: 'p:split-note-file', name: 'Split note file' }
+      ]
+    }));
+    expect(result.map((staleHotkey) => [staleHotkey.exactSuccessorCommandId, staleHotkey.successorCommandIds.length])).toEqual([
+      [null, 2],
+      [null, 1]
+    ]);
+  });
+
+  it('does not take the same words in another order for an exact successor, and lists it after one', () => {
+    const result = analyzeHotkeys(createInput({
+      communityPlugins: [{ id: 'p', isEnabled: true, name: 'P' }],
+      customKeys: { 'p:mergeNote': [ALT_V], 'p:splitFile': [ALT_C] },
+      registeredCommands: [
+        { id: 'p:file-split', name: 'File split' },
+        { id: 'p:note-merge', name: 'Note merge' },
+        { id: 'p:split-file', name: 'Split file' }
+      ]
+    }));
+    expect(result.map((staleHotkey) => [staleHotkey.exactSuccessorCommandId, staleHotkey.successorCommandIds])).toEqual([
+      [null, ['p:note-merge']],
+      ['p:split-file', ['p:split-file', 'p:file-split']]
+    ]);
   });
 
   it('labels a binding of a disabled plugin as disabled, without successors', () => {
@@ -139,6 +176,18 @@ describe('findSuccessorCommandIds', () => {
       'templater:!Templates/Weekly.md',
       'other:insert-Templates/Daily.md'
     ])).toEqual(['templater:!Templates/Daily.md', 'templater:!Templates/Weekly.md']);
+  });
+
+  it('compares the words of any script, not only Latin ones', () => {
+    expect(findSuccessorCommandIds('templater:Шаблони/Щоденник.md', [
+      'templater:!Шаблони/щоденник.md',
+      'templater:Рецепти/Борщ.md'
+    ])).toEqual(['templater:!Шаблони/щоденник.md']);
+    expect(findSuccessorCommandIds('p:Шаблон', ['p:Заметка'])).toEqual([]);
+  });
+
+  it('matches nothing when an id has no words at all', () => {
+    expect(findSuccessorCommandIds('p:🎉', ['p:🔥', 'p:run'])).toEqual([]);
   });
 
   it('drops weak matches, ids with no prefix and the missing id itself, and keeps at most three', () => {

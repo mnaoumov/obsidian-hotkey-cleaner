@@ -20,6 +20,7 @@ const STALE_HOTKEYS: StaleHotkey[] = [
   {
     commandId: 'gone:command',
     conflicts: [{ commandId: 'live:command', hotkey: ALT_C }, { commandId: 'nameless:command', hotkey: ALT_C }],
+    exactSuccessorCommandId: null,
     hotkeys: [ALT_C],
     pluginId: 'gone',
     pluginName: undefined,
@@ -29,6 +30,7 @@ const STALE_HOTKEYS: StaleHotkey[] = [
   {
     commandId: 'ocst:old',
     conflicts: [],
+    exactSuccessorCommandId: null,
     hotkeys: [],
     pluginId: 'ocst',
     pluginName: 'CodeScript Toolkit',
@@ -38,6 +40,7 @@ const STALE_HOTKEYS: StaleHotkey[] = [
   {
     commandId: 'omnisearch:show',
     conflicts: [],
+    exactSuccessorCommandId: null,
     hotkeys: [ALT_C],
     pluginId: 'omnisearch',
     pluginName: 'Omnisearch',
@@ -47,6 +50,7 @@ const STALE_HOTKEYS: StaleHotkey[] = [
   {
     commandId: 'workspaces:load',
     conflicts: [],
+    exactSuccessorCommandId: null,
     hotkeys: [ALT_C],
     pluginId: 'workspaces',
     pluginName: 'Workspaces',
@@ -55,12 +59,12 @@ const STALE_HOTKEYS: StaleHotkey[] = [
   }
 ];
 
-function createModal(onApply: (decisions: HotkeyDecision[]) => Promise<void>): StaleHotkeysModal {
+function createModal(onApply: (decisions: HotkeyDecision[]) => Promise<void>, staleHotkeys: readonly StaleHotkey[] = STALE_HOTKEYS): StaleHotkeysModal {
   return new StaleHotkeysModal({
     app: App.createConfigured__().asOriginalType__(),
     commandNames: new Map([['live:command', 'Live'], ['ocst:new', 'New']]),
     onApply,
-    staleHotkeys: STALE_HOTKEYS
+    staleHotkeys
   });
 }
 
@@ -80,6 +84,23 @@ describe('StaleHotkeysModal', () => {
       { action: 'remove', commandId: 'ocst:old' },
       { action: 'keep', commandId: 'omnisearch:show' },
       { action: 'keep', commandId: 'workspaces:load' }
+    ]);
+  });
+
+  it('starts an exact rename on Move, unless the entry has no keys to move', () => {
+    const [, renamed] = STALE_HOTKEYS;
+    if (!renamed) {
+      throw new Error('No renamed binding');
+    }
+    const modal = createModal(vi.fn(), [
+      { ...renamed, exactSuccessorCommandId: 'ocst:new', hotkeys: [ALT_C] },
+      { ...renamed, commandId: 'ocst:unbound', exactSuccessorCommandId: 'ocst:new' }
+    ]);
+    modal.open();
+    expect([...modal.contentEl.querySelectorAll('select')].map((select) => select.value)).toEqual(['remap:ocst:new', 'remove']);
+    expect(modal.getDecisions()).toEqual([
+      { action: 'remap', commandId: 'ocst:old', targetCommandId: 'ocst:new' },
+      { action: 'remove', commandId: 'ocst:unbound' }
     ]);
   });
 
