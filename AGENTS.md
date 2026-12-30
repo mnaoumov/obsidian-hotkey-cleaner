@@ -4,7 +4,7 @@ Follow the shared Obsidian workspace conventions.
 
 ## Architecture
 
-- `src/stale-hotkeys.ts` is pure: `analyzeHotkeys` labels each `hotkeys.json` binding (missing plugin, missing command, disabled plugin, disabled core plugin), `findSuccessorCommandIds` guesses a renamed command's successor within the same plugin, and `planHotkeyChanges` turns the user's decisions into removals and updated key lists.
+- `src/stale-hotkeys.ts` is pure: `analyzeHotkeys` labels each `hotkeys.json` binding (missing plugin, missing command, disabled plugin, disabled core plugin), `findSuccessorCommandIds` guesses a renamed command's successor within the same plugin (`exactSuccessorCommandId` is set when one alone differs only in case and separators, and the modal then starts on Move instead of Remove), and `planHotkeyChanges` turns the user's decisions into removals and updated key lists.
 - `src/hotkey-state.ts` is the only code that reads or writes app internals: it collects the analysis input from `app.plugins`, `app.internalPlugins`, `app.commands` and `app.hotkeyManager`, and applies a plan through `removeHotkeys`, `setHotkeys` and `save`.
 - `src/stale-hotkeys-reviewer.ts` wires the two to the review modal (`src/stale-hotkeys-modal.ts`) and to the startup notice, which runs from a `CallbackLayoutReadyComponent` so every plugin has registered its commands first.
 

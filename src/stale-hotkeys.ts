@@ -10,6 +10,11 @@ const MAX_SUCCESSOR_COUNT = 3;
 const MIN_SUCCESSOR_SCORE = 0.5;
 
 /**
+ * Above any word score, because the same words in another order already score 1.
+ */
+const EXACT_SUCCESSOR_SCORE = 2;
+
+/**
  * The Dice coefficient counts each shared word once for each of the two ids.
  */
 const DICE_COEFFICIENT_FACTOR = 2;
@@ -94,6 +99,11 @@ export interface RemoveHotkeyDecision {
 export interface StaleHotkey {
   readonly commandId: string;
   readonly conflicts: readonly HotkeyConflict[];
+  /**
+   * The one registered command whose id differs from this one only in case and separators, or `null`
+   * when there is none, or more than one.
+   */
+  readonly exactSuccessorCommandId: null | string;
   readonly hotkeys: readonly Hotkey[];
   readonly pluginId: string;
   readonly pluginName: string | undefined;
@@ -158,16 +168,19 @@ export function analyzeHotkeys(input: HotkeyAnalysisInput): StaleHotkey[] {
       reason = 'missingPlugin';
     }
 
+    const successorCommandIds = reason === 'missingCommand'
+      ? findSuccessorCommandIds(commandId, input.registeredCommands.map((command) => command.id))
+      : [];
+
     staleHotkeys.push({
       commandId,
       conflicts: findConflicts(hotkeys, input),
+      exactSuccessorCommandId: findExactSuccessorCommandId(commandId, successorCommandIds),
       hotkeys,
       pluginId,
       pluginName,
       reason,
-      successorCommandIds: reason === 'missingCommand'
-        ? findSuccessorCommandIds(commandId, input.registeredCommands.map((command) => command.id))
-        : []
+      successorCommandIds
     });
   }
 
@@ -178,7 +191,7 @@ export function analyzeHotkeys(input: HotkeyAnalysisInput): StaleHotkey[] {
  * Guesses which registered commands a missing command was renamed to.
  *
  * Only commands of the same plugin are candidates. Ids that differ only in case and separators
- * (`invokeScriptFile-x` and `invoke-script-file-x`, `Templates/x` and `!Templates/x`) score 1; anything else
+ * (`invokeScriptFile-x` and `invoke-script-file-x`, `Templates/x` and `!Templates/x`) come first; anything else
  * is scored by how many words the two ids share.
  *
  * @param missingCommandId - The id of the command that no longer exists.
@@ -191,7 +204,10 @@ export function findSuccessorCommandIds(missingCommandId: string, registeredComm
 
   return registeredCommandIds
     .filter((id) => id !== missingCommandId && id.includes(':') && getCommandPrefix(id) === pluginId)
-    .map((id) => ({ id, score: getSimilarity(missingWords, splitIntoWords(getCommandLocalId(id))) }))
+    .map((id) => {
+      const words = splitIntoWords(getCommandLocalId(id));
+      return { id, score: isSameText(missingWords, words) ? EXACT_SUCCESSOR_SCORE : getSimilarity(missingWords, words) };
+    })
     .filter(({ score }) => score >= MIN_SUCCESSOR_SCORE)
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
     .slice(0, MAX_SUCCESSOR_COUNT)
@@ -278,6 +294,13 @@ function findConflicts(hotkeys: readonly Hotkey[], input: HotkeyAnalysisInput): 
   return conflicts;
 }
 
+function findExactSuccessorCommandId(missingCommandId: string, successorCommandIds: readonly string[]): null | string {
+  const missingWords = splitIntoWords(getCommandLocalId(missingCommandId));
+  const exactIds = successorCommandIds.filter((id) => isSameText(missingWords, splitIntoWords(getCommandLocalId(id))));
+  const [exactId] = exactIds;
+  return exactId !== undefined && exactIds.length === 1 ? exactId : null;
+}
+
 function getCommandLocalId(commandId: string): string {
   return commandId.slice(commandId.indexOf(':') + 1);
 }
@@ -288,8 +311,8 @@ function getCommandPrefix(commandId: string): string {
 }
 
 function getSimilarity(a: readonly string[], b: readonly string[]): number {
-  if (a.join('') === b.join('')) {
-    return 1;
+  if (a.length === 0 || b.length === 0) {
+    return 0;
   }
 
   const remaining = [...b];
@@ -307,10 +330,21 @@ function getSimilarity(a: readonly string[], b: readonly string[]): number {
   return DICE_COEFFICIENT_FACTOR * sharedCount / (a.length + b.length);
 }
 
+/**
+ * Tells whether two ids read the same once case and separators are gone. Two ids with no words at all do not.
+ */
+function isSameText(a: readonly string[], b: readonly string[]): boolean {
+  return a.length > 0 && a.join('') === b.join('');
+}
+
+/**
+ * Command ids can carry note and script names, so a word is made of the letters of any script. Combining marks
+ * count too, because a decomposed letter would otherwise be cut in two.
+ */
 function splitIntoWords(id: string): string[] {
   return id
-    .replaceAll(/(?<lower>[a-z0-9])(?<upper>[A-Z])/gu, '$<lower> $<upper>')
+    .replaceAll(/(?<lower>[\p{Ll}\p{N}])(?<upper>\p{Lu})/gu, '$<lower> $<upper>')
     .toLowerCase()
-    .split(/[^a-z0-9]+/u)
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean);
 }
