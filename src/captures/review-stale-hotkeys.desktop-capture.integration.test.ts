@@ -230,7 +230,7 @@ async function resetHotkeys(): Promise<void> {
     },
     async start({ app, liveCommandId, notePath, renamedCommandId }): Promise<void> {
       app.setting.close();
-      for (const modal of document.querySelectorAll<HTMLElement>('.modal-container .modal-close-button')) {
+      for (const modal of document.querySelectorAll<HTMLElement>('.modal-container :is(.modal-close-button, .modal-header-button)')) {
         modal.click();
       }
       for (const notice of document.querySelectorAll<HTMLElement>('.notice')) {
