@@ -2,7 +2,7 @@
 
 The `Hotkey Cleaner: Review stale hotkeys` command lists every binding in `hotkeys.json` whose command cannot run, and lets you decide what happens to each one. Nothing is written until you press **Apply**.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Plant two stale hotkeys and open the review
 ---
@@ -36,7 +36,7 @@ In the demo above, pick **Move to Review stale hotkeys** for `hotkey-cleaner:rev
 
 ## Put it back
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Remove the demo hotkeys
 ---
