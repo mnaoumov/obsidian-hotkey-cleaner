@@ -13,7 +13,7 @@ Find them in Obsidian under **Settings → Community plugins → `Hotkey Cleaner
 
 Change the setting without leaving this note. The change applies live — the plugin's settings component picks it up, so there is no reload.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn the startup check off
 ---
@@ -24,7 +24,7 @@ Manual equivalent: switch off **Check on startup** in the settings tab.
 
 When you are done, put it back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn the startup check back on
 ---
